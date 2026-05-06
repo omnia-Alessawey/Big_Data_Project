@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <title>Medical Diagnosis System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px 0;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #667eea, #764ba2) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .container {
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .disease-selector {
+            display: flex;
+            gap: 30px;
+            margin: 30px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .disease-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 15px 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        .disease-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .disease-option input[type="radio"] {
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+        .disease-option label {
+            margin-bottom: 0;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .disease-form {
+            display: none;
+        }
+        .disease-form.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        .form-section h5 {
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+        .form-group label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .form-control, .form-control-select {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus, .form-control-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            background-color: #f8f9ff;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 40px;
+            font-weight: 600;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(90deg, #764ba2, #667eea);
+        }
+        .alert {
+            border-radius: 12px;
+            border: none;
+            margin-top: 30px;
+            padding: 20px;
+            animation: slideIn 0.5s ease-in-out;
+        }
+        .alert-danger {
+            background-color: #ffe0e0;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+        .alert-success {
+            background-color: #e0ffe0;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+        .alert h4 {
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .alert p {
+            margin: 0;
+            font-size: 16px;
+        }
+        .alert hr {
+            border-color: rgba(0,0,0,0.1);
+            margin: 12px 0;
+        }
+        .result-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .header-title {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .header-title h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .header-title p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+        .disease-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark">
+        <span class="navbar-brand mb-0 h3">🏥 Medical Diagnosis System</span>
+    </nav>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header-title">
+            <h1>Choose Your Diagnosis Type</h1>
+            <p>Select a disease to check and fill in the required information</p>
+        </div>
+
+        <!-- Disease Selector -->
+        <div style="padding: 20px;">
+            <div class="disease-selector">
+                <div class="disease-option" onclick="switchDisease('heart')">
+                    <input type="radio" id="heart-radio" name="disease" value="heart" checked>
+                    <label for="heart-radio">❤️ Heart Disease</label>
+                </div>
+                <div class="disease-option" onclick="switchDisease('lung')">
+                    <input type="radio" id="lung-radio" name="disease" value="lung">
+                    <label for="lung-radio">🫁 Lung Cancer</label>
+                </div>
+            </div>
+
+            <!-- Heart Disease Form -->
+            <div id="heart-form" class="disease-form active">
+                <h3 style="color: #667eea; margin-bottom: 30px;">❤️ Heart Disease Test Form</h3>
+                <form action="/predict_heart" method="POST">
+                    
+                    <!-- Basic Information -->
+                    <div class="form-section">
+                        <h5>Basic Information</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="age">Age (years)</label>
+                                <input type="number" class="form-control" id="age" name="age" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="sex">Sex</label>
+                                <select class="form-control-select" id="sex" name="sex" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="0">Female</option>
+                                    <option value="1">Male</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Symptoms -->
+                    <div class="form-section">
+                        <h5>Symptoms & Clinical Findings</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cp">Chest Pain Type</label>
+                                <select class="form-control-select" id="cp" name="cp" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="0">Typical Angina</option>
+                                    <option value="1">Atypical Angina</option>
+                                    <option value="2">Non-anginal Pain</option>
+                                    <option value="3">Asymptomatic</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="exang">Exercise Induced Angina</label>
+                                <select class="form-control-select" id="exang" name="exang" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Blood Pressure & Cholesterol -->
+                    <div class="form-section">
+                        <h5>Blood Pressure & Cholesterol</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="trestbps">Resting Blood Pressure (mm Hg)</label>
+                                <input type="number" class="form-control" id="trestbps" name="trestbps" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="chol">Serum Cholesterol (mg/dl)</label>
+                                <input type="number" class="form-control" id="chol" name="chol" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fbs">Fasting Blood Sugar &gt; 120 mg/dl</label>
+                                <select class="form-control-select" id="fbs" name="fbs" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="0">False</option>
+                                    <option value="1">True</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Heart Rate & ECG -->
+                    <div class="form-section">
+                        <h5>Heart Rate & ECG</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="thalach">Maximum Heart Rate Achieved</label>
+                                <input type="number" class="form-control" id="thalach" name="thalach" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="restecg">Resting ECG Results</label>
+                                <select class="form-control-select" id="restecg" name="restecg" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="0">Normal</option>
+                                    <option value="1">ST-T Wave Abnormality</option>
+                                    <option value="2">Left Ventricular Hypertrophy</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ST Segment -->
+                    <div class="form-section">
+                        <h5>ST Segment Analysis</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="oldpeak">ST Depression Induced by Exercise</label>
+                                <input type="number" step="0.1" class="form-control" id="oldpeak" name="oldpeak" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="slope">Slope of Peak Exercise ST Segment</label>
+                                <select class="form-control-select" id="slope" name="slope" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="0">Upsloping</option>
+                                    <option value="1">Flat</option>
+                                    <option value="2">Downsloping</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coronary Vessels -->
+                    <div class="form-section">
+                        <h5>Coronary Vessels & Thalassemia</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ca">Major Vessels Colored by Angiography</label>
+                                <select class="form-control-select" id="ca" name="ca" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="0">0 vessels</option>
+                                    <option value="1">1 vessel</option>
+                                    <option value="2">2 vessels</option>
+                                    <option value="3">3 vessels</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="thal">Thalassemia</label>
+                                <select class="form-control-select" id="thal" name="thal" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="3">Normal</option>
+                                    <option value="6">Fixed Defect</option>
+                                    <option value="7">Reversible Defect</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Check Heart Disease</button>
+                </form>
+            </div>
+
+            <!-- Lung Cancer Form -->
+            <div id="lung-form" class="disease-form">
+                <h3 style="color: #667eea; margin-bottom: 30px;">🫁 Lung Cancer Test Form</h3>
+                <form action="/predict_lung" method="POST">
+                    
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h5>Personal Information</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="gender">Gender</label>
+                                <select class="form-control-select" id="gender" name="gender" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="0">Female</option>
+                                    <option value="1">Male</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="age_lung">Age (years)</label>
+                                <input type="number" class="form-control" id="age_lung" name="age_lung" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lifestyle Habits -->
+                    <div class="form-section">
+                        <h5>Lifestyle Habits</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="smoking">Smoking</label>
+                                <select class="form-control-select" id="smoking" name="smoking" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Yes</option>
+                                    <option value="2">Heavy Smoking</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="alcohol">Alcohol Consuming</label>
+                                <select class="form-control-select" id="alcohol" name="alcohol" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Yes</option>
+                                    <option value="2">Frequent</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Physical Symptoms -->
+                    <div class="form-section">
+                        <h5>Physical Symptoms</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="yellow_fingers">Yellow Fingers</label>
+                                <select class="form-control-select" id="yellow_fingers" name="yellow_fingers" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Mild</option>
+                                    <option value="2">Moderate</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="coughing">Coughing</label>
+                                <select class="form-control-select" id="coughing" name="coughing" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Mild</option>
+                                    <option value="2">Severe</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="shortness_breath">Shortness of Breath</label>
+                                <select class="form-control-select" id="shortness_breath" name="shortness_breath" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Mild</option>
+                                    <option value="2">Severe</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Respiratory Symptoms -->
+                    <div class="form-section">
+                        <h5>Respiratory Symptoms</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="wheezing">Wheezing</label>
+                                <select class="form-control-select" id="wheezing" name="wheezing" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Mild</option>
+                                    <option value="2">Moderate</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="swallowing">Swallowing Difficulty</label>
+                                <select class="form-control-select" id="swallowing" name="swallowing" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Mild</option>
+                                    <option value="2">Moderate</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="chest_pain">Chest Pain</label>
+                                <select class="form-control-select" id="chest_pain" name="chest_pain" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Mild</option>
+                                    <option value="2">Moderate</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Psychological & Health -->
+                    <div class="form-section">
+                        <h5>Psychological & Health Conditions</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="anxiety">Anxiety</label>
+                                <select class="form-control-select" id="anxiety" name="anxiety" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Mild</option>
+                                    <option value="2">Moderate</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="peer_pressure">Peer Pressure</label>
+                                <select class="form-control-select" id="peer_pressure" name="peer_pressure" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Mild</option>
+                                    <option value="2">Moderate</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="chronic_disease">Chronic Disease</label>
+                                <select class="form-control-select" id="chronic_disease" name="chronic_disease" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Yes</option>
+                                    <option value="2">Multiple</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fatigue & Allergies -->
+                    <div class="form-section">
+                        <h5>General Symptoms</h5>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fatigue">Fatigue</label>
+                                <select class="form-control-select" id="fatigue" name="fatigue" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Mild</option>
+                                    <option value="2">Moderate</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="allergy">Allergy</label>
+                                <select class="form-control-select" id="allergy" name="allergy" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="1">Mild</option>
+                                    <option value="2">Moderate</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Check Lung Cancer</button>
+                </form>
+            </div>
+
+            <!-- Result Display -->
+            {% if result %}
+            <div class="alert alert-{{ result_class }}" role="alert">
+                <h4 class="alert-heading">📋 Diagnosis Result:</h4>
+                <p class="result-text">{{ result_icon }} {{ result }}</p>
+                <hr>
+                <p class="mb-0"><small>⚕️ This is a prediction based on Machine Learning model. Please consult with a medical professional for official diagnosis. This system is for educational purposes only.</small></p>
+            </div>
+            {% endif %}
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    
+    <script>
+        function switchDisease(disease) {
+            // Update radio button
+            document.getElementById(disease + '-radio').checked = true;
+            
+            // Hide all forms
+            document.getElementById('heart-form').classList.remove('active');
+            document.getElementById('lung-form').classList.remove('active');
+            
+            // Show selected form
+            document.getElementById(disease + '-form').classList.add('active');
+        }
+
+        // Handle radio button clicks directly
+        document.getElementById('heart-radio').addEventListener('change', function() {
+            if (this.checked) switchDisease('heart');
+        });
+
+        document.getElementById('lung-radio').addEventListener('change', function() {
+            if (this.checked) switchDisease('lung');
+        });
+    </script>
+</body>
+</html>
